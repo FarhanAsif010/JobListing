@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { ref, onValue } from 'firebase/database';
-import database from '../firebase/firebaseConfig';
+import { ref, onValue, set } from 'firebase/database';
+import { database } from '../firebase/firebaseConfig.js';
 import Header from './Header';
 import { motion } from 'framer-motion';
 import '../styles/JobList.css';
 
 const JobList = () => {
   const [jobs, setJobs] = useState([]);
+  const userUID = localStorage.getItem('userUID');
 
   useEffect(() => {
     const jobsRef = ref(database, 'scrapedJobs');
@@ -25,6 +26,22 @@ const JobList = () => {
 
     return () => unsubscribe();
   }, []);
+
+  // Save job to user's bookmarks
+  const handleSaveJob = async (job) => {
+    if (!userUID) {
+      alert('❌ Please log in to save jobs.');
+      return;
+    }
+
+    try {
+      await set(ref(database, `users/${userUID}/bookmarks/${job.id}`), job);
+      alert('✅ Job saved successfully!');
+    } catch (error) {
+      console.error('Error saving job:', error);
+      alert('❌ Failed to save job.');
+    }
+  };
 
   return (
     <div className="job-list-container">
@@ -50,6 +67,10 @@ const JobList = () => {
             <p className="job-company">{job.company || 'Unknown Company'}</p>
             <p className="job-location">{job.location || 'Remote / N/A'}</p>
             <p className="job-posted">{job.posted || 'Just now'}</p>
+
+            <button className="save-button" onClick={() => handleSaveJob(job)}>
+              💾
+            </button>
           </motion.div>
         ))
       ) : (

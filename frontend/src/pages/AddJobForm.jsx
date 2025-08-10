@@ -1,6 +1,7 @@
+/* eslint-disable no-unused-vars */
 import React, { useState } from 'react';
 import { ref, push } from 'firebase/database';
-import database from '../firebase/firebaseConfig.js';
+import { database } from '../firebase/firebaseConfig.js';
 import Header from '../components/Header';
 import { motion } from 'framer-motion';
 
